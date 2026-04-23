@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yan's CSIT 212 Final Project</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #ffffff;
+    color: #333333;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: #007acc;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .topbar h1 {
+    font-size: 1.4rem;
+    color: #ffffff;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .topbar p {
+    color: #cce7ff;
+    font-size: 0.88rem;
+  }
+
+  /* ── Shell: sidebar + content ── */
+  .shell {
+    display: flex;
+    flex: 1;
+  }
+
+  /* ── Sidebar ── */
+  aside {
+    width: 230px;
+    flex-shrink: 0;
+    background: #f3f3f3;
+    border-right: 1px solid #e0e0e0;
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-section {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #999999;
+    padding: 16px 20px 6px;
+  }
+  .nav-section:first-child { padding-top: 0; }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    text-decoration: none;
+    color: #444444;
+    font-size: 0.93rem;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .nav-link:hover {
+    background: #e8e8e8;
+    color: #007acc;
+    border-left-color: #007acc;
+  }
+  .nav-link.active {
+    background: #ddeeff;
+    color: #005fb8;
+    font-weight: 700;
+    border-left-color: #007acc;
+  }
+  .nav-icon { font-size: 1.1rem; line-height: 1; }
+
+  /* ── Main content ── */
+  main {
+    flex: 1;
+    padding: 40px 48px 60px;
+    max-width: 780px;
+  }
+
+  .page-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1e1e1e;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 0.92rem;
+    color: #777777;
+    margin-bottom: 36px;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #007acc;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #007acc;
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    background: #f3f3f3;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px 22px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .item:hover {
+    border-color: #007acc;
+    box-shadow: 0 4px 16px rgba(0,122,204,0.12);
+  }
+
+  .item-icon {
+    font-size: 2rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .item-body { display: flex; flex-direction: column; gap: 5px; }
+
+  .item-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e1e1e;
+  }
+
+  .item-desc {
+    font-size: 0.87rem;
+    color: #555555;
+    line-height: 1.6;
+  }
+
+  .item-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;
+  }
+  .chip {
+    font-size: 0.72rem;
+    background: #e8e8e8;
+    border: 1px solid #cccccc;
+    color: #444444;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-weight: 600;
+  }
+
+  footer {
+    text-align: center;
+    color: #aaaaaa;
+    font-size: 0.8rem;
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div>
+    <h1>Yan's CSIT 212 Final Project</h1>
+    <p>Games &amp; Prompt Gallery</p>
+  </div>
+</div>
+
+<!-- Shell -->
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="nav-section">Games</div>
+    <a class="nav-link" href="tictactoe.html">
+      <span class="nav-icon">⭕</span> Tic-Tac-Toe
+    </a>
+
+    <div class="nav-section">Meta</div>
+    <a class="nav-link" href="prompts.html">
+      <span class="nav-icon">💬</span> Prompt Gallery
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <main>
+    <div class="page-title">Welcome</div>
+    <div class="page-sub">Select a page from the menu on the left to get started.</div>
+
+    <div class="section-label">Games</div>
+    <div class="item-list">
+      <a class="item" href="tictactoe.html">
+        <div class="item-icon">⭕</div>
+        <div class="item-body">
+          <div class="item-title">Tic-Tac-Toe</div>
+          <div class="item-desc">Play against a friend or challenge the computer powered by a minimax AI. Score is tracked across rounds.</div>
+          <div class="item-chips">
+            <span class="chip">2-player</span>
+            <span class="chip">Minimax AI</span>
+            <span class="chip">Score board</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="section-label">Meta</div>
+    <div class="item-list">
+      <a class="item" href="prompts.html">
+        <div class="item-icon">💬</div>
+        <div class="item-body">
+          <div class="item-title">Prompt Gallery</div>
+          <div class="item-desc">A log of every prompt used in this Claude Code session, each with a brief description of what it produced.</div>
+          <div class="item-chips">
+            <span class="chip">Session log</span>
+            <span class="chip">AI-generated</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </main>
+
+</div>
+
+<footer>Yan's CSIT 212 Final Project</footer>
+
+</body>
+</html>

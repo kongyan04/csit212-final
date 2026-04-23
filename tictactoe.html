@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe – Yan's CSIT 212 Final Project</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #ffffff;
+    color: #333333;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Top bar ── */
+  .topbar { background: #007acc; padding: 20px 32px; }
+  .topbar h1 { font-size: 1.4rem; color: #ffffff; font-weight: 800; }
+  .topbar p  { color: #cce7ff; font-size: 0.88rem; }
+  .topbar a  { text-decoration: none; color: inherit; }
+
+  /* ── Shell ── */
+  .shell { display: flex; flex: 1; }
+
+  /* ── Left nav sidebar ── */
+  aside {
+    width: 230px;
+    flex-shrink: 0;
+    background: #f3f3f3;
+    border-right: 1px solid #e0e0e0;
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-section {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: #999999; padding: 16px 20px 6px;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px; text-decoration: none; color: #444444;
+    font-size: 0.93rem; font-weight: 500; border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .nav-link:hover { background: #e8e8e8; color: #007acc; border-left-color: #007acc; }
+  .nav-link.active { background: #ddeeff; color: #005fb8; font-weight: 700; border-left-color: #007acc; }
+  .nav-icon { font-size: 1.1rem; line-height: 1; }
+
+  /* ── Main content ── */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 36px 40px 60px;
+    gap: 20px;
+  }
+
+  .page-title { font-size: 1.5rem; font-weight: 800; color: #1e1e1e; }
+
+  /* Name input */
+  .name-row {
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .name-row.visible { display: flex; }
+  .name-row label { font-size: 0.9rem; font-weight: 600; color: #444; }
+  .name-row input {
+    padding: 7px 12px;
+    border: 2px solid #cccccc;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 180px;
+  }
+  .name-row input:focus { border-color: #007acc; }
+  .name-row button {
+    padding: 7px 18px; border-radius: 8px; border: none;
+    background: #007acc; color: #fff; font-size: 0.88rem;
+    font-weight: 700; cursor: pointer; transition: background 0.15s;
+  }
+  .name-row button:hover { background: #005fb8; }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: flex; gap: 24px;
+    background: #f3f3f3; border: 1px solid #e0e0e0;
+    border-radius: 14px; padding: 14px 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    width: fit-content;
+  }
+  .score-item { text-align: center; }
+  .score-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #666; }
+  .score-value { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+  .score-x .score-value { color: #005fb8; }
+  .score-o .score-value { color: #be185d; }
+  .score-sep { width: 1px; background: #e0e0e0; }
+
+  /* Game area: board + ranking side by side */
+  .game-area {
+    display: flex;
+    gap: 36px;
+    align-items: flex-start;
+  }
+
+  .game-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Status */
+  #status { font-size: 1.1rem; font-weight: 700; color: #007acc; min-height: 1.8rem; }
+
+  /* Board */
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 110px);
+    grid-template-rows: repeat(3, 110px);
+    gap: 8px;
+  }
+  .cell {
+    background: #f3f3f3; border: 2px solid #e0e0e0; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; font-weight: 900; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    user-select: none; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .cell:hover:not(.taken) { background: #e8f4ff; border-color: #66b3e3; transform: scale(1.04); }
+  .cell.x { color: #005fb8; }
+  .cell.o { color: #be185d; }
+  .cell.win { background: #ddeeff; border-color: #007acc; animation: pulse 0.4s ease; }
+  .cell.win.o { background: #fce7f3; border-color: #be185d; }
+
+  @keyframes pulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .btn {
+    padding: 10px 30px; border-radius: 99px; border: none;
+    background: #007acc; color: #fff; font-size: 0.95rem;
+    font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.1s;
+    width: fit-content;
+  }
+  .btn:hover { background: #005fb8; transform: translateY(-1px); }
+
+  /* ── Ranking panel ── */
+  .ranking-panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 220px;
+  }
+  .ranking-panel.visible { display: flex; }
+
+  .ranking-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #007acc;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #007acc;
+  }
+
+  .ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ranking-empty {
+    font-size: 0.85rem;
+    color: #aaaaaa;
+    font-style: italic;
+  }
+
+  .ranking-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f3f3f3;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+  }
+  .rank-pos {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #888;
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .rank-name { font-weight: 700; flex: 1; color: #1e1e1e; }
+  .rank-stat {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+  .rank-win  { background: #ddeeff; color: #005fb8; }
+  .rank-lose { background: #fce7f3; color: #be185d; }
+  .rank-draw { background: #eeeeee; color: #666; border: 1px solid #ddd; }
+
+  .ranking-pager {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .page-btn {
+    padding: 4px 10px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    background: #f3f3f3;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #444;
+    transition: background 0.15s;
+  }
+  .page-btn:hover:not(:disabled) { background: #ddeeff; color: #005fb8; border-color: #007acc; }
+  .page-btn:disabled { opacity: 0.35; cursor: default; }
+  .page-info { font-size: 0.78rem; color: #888; font-weight: 600; }
+
+  footer {
+    text-align: center; color: #aaaaaa; font-size: 0.8rem;
+    padding: 20px; border-top: 1px solid #e0e0e0;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html">
+    <h1>Yan's CSIT 212 Final Project</h1>
+    <p>Games &amp; Prompt Gallery</p>
+  </a>
+</div>
+
+<div class="shell">
+
+  <aside>
+    <div class="nav-section">Games</div>
+    <a class="nav-link active" href="tictactoe.html">
+      <span class="nav-icon">⭕</span> Tic-Tac-Toe
+    </a>
+    <div class="nav-section">Meta</div>
+    <a class="nav-link" href="prompts.html">
+      <span class="nav-icon">💬</span> Prompt Gallery
+    </a>
+  </aside>
+
+  <main>
+    <div class="page-title">Tic-Tac-Toe</div>
+
+    <!-- Name input -->
+    <div class="name-row" id="nameRow">
+      <label for="nameInput">Your name:</label>
+      <input id="nameInput" type="text" placeholder="Enter your name" maxlength="20" />
+      <button onclick="confirmName()">Start</button>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+      <div class="score-item score-x">
+        <div class="score-label" id="labelX">Player X</div>
+        <div class="score-value" id="scoreX">0</div>
+      </div>
+      <div class="score-sep"></div>
+      <div class="score-item">
+        <div class="score-label">Draws</div>
+        <div class="score-value" id="scoreD">0</div>
+      </div>
+      <div class="score-sep"></div>
+      <div class="score-item score-o">
+        <div class="score-label" id="labelO">Player O</div>
+        <div class="score-value" id="scoreO">0</div>
+      </div>
+    </div>
+
+    <!-- Game area: board left, ranking right -->
+    <div class="game-area">
+
+      <div class="game-col">
+        <div id="status">Player X's turn</div>
+
+        <div id="board">
+          <div class="cell" onclick="play(0)"></div>
+          <div class="cell" onclick="play(1)"></div>
+          <div class="cell" onclick="play(2)"></div>
+          <div class="cell" onclick="play(3)"></div>
+          <div class="cell" onclick="play(4)"></div>
+          <div class="cell" onclick="play(5)"></div>
+          <div class="cell" onclick="play(6)"></div>
+          <div class="cell" onclick="play(7)"></div>
+          <div class="cell" onclick="play(8)"></div>
+        </div>
+
+        <button class="btn" onclick="resetBoard()">New Game</button>
+      </div>
+
+      <!-- Ranking panel (vs computer only) -->
+      <div class="ranking-panel" id="rankingPanel">
+        <div class="ranking-title">Ranking</div>
+        <div class="ranking-list" id="rankingList">
+          <div class="ranking-empty">No games played yet.</div>
+        </div>
+        <div class="ranking-pager" id="rankingPager"></div>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<footer>Yan's CSIT 212 Final Project</footer>
+
+<script>
+  // ── Deployment version: bump this string to wipe saved rankings on next load ──
+  const DEPLOY_VERSION = 'v1';
+  const STORAGE_KEY = `ttt_ranking_${DEPLOY_VERSION}`;
+
+  const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const PAGE_SIZE = 15;
+
+  let board = Array(9).fill(null);
+  let current = 'X';
+  let gameOver = false;
+  let scores = {X:0, O:0, D:0};
+  let playerName = '';
+  let nameConfirmed = false;
+  let currentPage = 0;
+
+  // Clear rankings if stored version doesn't match current deployment
+  const storedVersion = localStorage.getItem('ttt_deploy_version');
+  if (storedVersion !== DEPLOY_VERSION) {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.setItem('ttt_deploy_version', DEPLOY_VERSION);
+  }
+
+  // rankingData: [{name, wins, losses, draws}], sorted by wins desc
+  let rankingData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+  function initGame() {
+    document.getElementById('nameRow').classList.add('visible');
+    document.getElementById('rankingPanel').classList.add('visible');
+    document.getElementById('labelX').textContent = 'You (X)';
+    document.getElementById('labelO').textContent = 'Computer';
+    scores = {X:0, O:0, D:0};
+    document.getElementById('scoreX').textContent = 0;
+    document.getElementById('scoreO').textContent = 0;
+    document.getElementById('scoreD').textContent = 0;
+    resetBoard();
+  }
+
+  function confirmName() {
+    const input = document.getElementById('nameInput').value.trim();
+    if (!input) { document.getElementById('nameInput').focus(); return; }
+    playerName = input;
+    nameConfirmed = true;
+    document.getElementById('labelX').textContent = playerName + ' (X)';
+    document.getElementById('nameRow').classList.remove('visible');
+    resetBoard();
+  }
+
+  document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') confirmName();
+  });
+
+  function resetBoard() {
+    board = Array(9).fill(null);
+    current = 'X';
+    gameOver = false;
+    document.getElementById('status').textContent = nameConfirmed
+      ? `${playerName}'s turn`
+      : 'Enter your name to start.';
+    document.querySelectorAll('.cell').forEach(c => { c.textContent = ''; c.className = 'cell'; });
+  }
+
+  function play(i) {
+    if (gameOver || board[i] || !nameConfirmed) return;
+    mark(i, current);
+    const win = checkWin();
+    if (win) { highlight(win); endGame(current); return; }
+    if (board.every(Boolean)) { endGame('D'); return; }
+    current = current === 'X' ? 'O' : 'X';
+    if (current === 'O') {
+      document.getElementById('status').textContent = 'Computer is thinking…';
+      setTimeout(aiMove, 350);
+    } else {
+      document.getElementById('status').textContent = `${playerName}'s turn`;
+    }
+  }
+
+  function mark(i, player) {
+    board[i] = player;
+    const cell = document.querySelectorAll('.cell')[i];
+    cell.textContent = player;
+    cell.classList.add(player.toLowerCase(), 'taken');
+  }
+
+  function checkWin() {
+    for (const [a,b,c] of WINS)
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) return [a,b,c];
+    return null;
+  }
+
+  function highlight(combo) {
+    document.querySelectorAll('.cell').forEach((c, i) => {
+      if (combo.includes(i)) c.classList.add('win');
+    });
+  }
+
+  function endGame(winner) {
+    gameOver = true;
+    const msg = winner === 'X' ? `${playerName} wins!`
+               : winner === 'O' ? 'Computer wins!'
+               : "It's a draw!";
+    document.getElementById('status').textContent = msg;
+
+    scores[winner]++;
+    document.getElementById('scoreX').textContent = scores.X;
+    document.getElementById('scoreO').textContent = scores.O;
+    document.getElementById('scoreD').textContent = scores.D;
+
+    if (playerName) {
+      let entry = rankingData.find(e => e.name === playerName);
+      if (!entry) {
+        entry = { name: playerName, wins: 0, losses: 0, draws: 0 };
+        rankingData.push(entry);
+      }
+      if (winner === 'X') entry.wins++;
+      else if (winner === 'O') entry.losses++;
+      else entry.draws++;
+
+      rankingData.sort((a, b) => b.wins - a.wins || a.losses - b.losses);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rankingData));
+
+      // Jump to the page containing this player after re-sort
+      const idx = rankingData.findIndex(e => e.name === playerName);
+      currentPage = Math.floor(idx / PAGE_SIZE);
+      renderRanking();
+    }
+  }
+
+  function renderRanking() {
+    const list = document.getElementById('rankingList');
+    const pager = document.getElementById('rankingPager');
+
+    if (!rankingData.length) {
+      list.innerHTML = '<div class="ranking-empty">No games played yet.</div>';
+      pager.innerHTML = '';
+      return;
+    }
+
+    const totalPages = Math.ceil(rankingData.length / PAGE_SIZE);
+    currentPage = Math.max(0, Math.min(currentPage, totalPages - 1));
+
+    const start = currentPage * PAGE_SIZE;
+    const slice = rankingData.slice(start, start + PAGE_SIZE);
+
+    list.innerHTML = slice.map((entry, i) => `
+      <div class="ranking-row">
+        <span class="rank-pos">#${start + i + 1}</span>
+        <span class="rank-name">${entry.name}</span>
+        <span class="rank-stat rank-win">${entry.wins}W</span>
+        <span class="rank-stat rank-lose">${entry.losses}L</span>
+        <span class="rank-stat rank-draw">${entry.draws}D</span>
+      </div>
+    `).join('');
+
+    pager.innerHTML = totalPages > 1 ? `
+      <button class="page-btn" onclick="changePage(-1)" ${currentPage === 0 ? 'disabled' : ''}>&#8592;</button>
+      <span class="page-info">${currentPage + 1} / ${totalPages}</span>
+      <button class="page-btn" onclick="changePage(1)" ${currentPage === totalPages - 1 ? 'disabled' : ''}>&#8594;</button>
+    ` : '';
+  }
+
+  function changePage(dir) {
+    currentPage += dir;
+    renderRanking();
+  }
+
+  function aiMove() { play(minimax(board, true).index); }
+
+  function minimax(b, isMax) {
+    const win = getWinner(b);
+    if (win === 'O') return { score: 10 };
+    if (win === 'X') return { score: -10 };
+    const empties = b.map((v,i) => v ? null : i).filter(v => v !== null);
+    if (!empties.length) return { score: 0 };
+    let best = isMax ? { score: -Infinity } : { score: Infinity };
+    for (const i of empties) {
+      b[i] = isMax ? 'O' : 'X';
+      const res = minimax(b, !isMax);
+      b[i] = null;
+      res.index = i;
+      if (isMax ? res.score > best.score : res.score < best.score) best = res;
+    }
+    return best;
+  }
+
+  function getWinner(b) {
+    for (const [a,c,d] of WINS)
+      if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    return null;
+  }
+
+  initGame();
+  renderRanking();
+</script>
+</body>
+</html>

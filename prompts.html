@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Gallery – Yan's CSIT 212 Final Project</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #ffffff;
+    color: #333333;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: #007acc;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+  }
+  .topbar h1 { font-size: 1.4rem; color: #ffffff; font-weight: 800; white-space: nowrap; }
+  .topbar p  { color: #cce7ff; font-size: 0.88rem; }
+  .topbar a  { text-decoration: none; color: inherit; }
+
+  /* ── Shell ── */
+  .shell { display: flex; flex: 1; }
+
+  /* ── Sidebar ── */
+  aside {
+    width: 230px;
+    flex-shrink: 0;
+    background: #f3f3f3;
+    border-right: 1px solid #e0e0e0;
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-section {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #999999;
+    padding: 16px 20px 6px;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    text-decoration: none;
+    color: #444444;
+    font-size: 0.93rem;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .nav-link:hover {
+    background: #e8e8e8;
+    color: #007acc;
+    border-left-color: #007acc;
+  }
+  .nav-link.active {
+    background: #ddeeff;
+    color: #005fb8;
+    font-weight: 700;
+    border-left-color: #007acc;
+  }
+  .nav-icon { font-size: 1.1rem; line-height: 1; }
+
+  /* ── Content ── */
+  main {
+    flex: 1;
+    padding: 36px 40px 60px;
+    max-width: 760px;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1e1e1e;
+    margin-bottom: 4px;
+  }
+  .page-sub {
+    font-size: 0.88rem;
+    color: #777777;
+    margin-bottom: 28px;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #007acc;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #007acc;
+  }
+
+  .prompt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .prompt-card {
+    background: #f3f3f3;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .prompt-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .prompt-num {
+    width: 28px;
+    height: 28px;
+    background: #007acc;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .prompt-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #ede9fe;
+    color: #5b21b6;
+  }
+
+  .prompt-text {
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: #333333;
+    background: #eeeeee;
+    border-left: 4px solid #007acc;
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 12px;
+    line-height: 1.55;
+    font-style: italic;
+  }
+
+  .prompt-desc {
+    font-size: 0.88rem;
+    color: #555555;
+    line-height: 1.7;
+  }
+
+  .prompt-result {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .result-chip {
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: #e8e8e8;
+    border: 1px solid #cccccc;
+    color: #444444;
+    border-radius: 5px;
+    padding: 3px 8px;
+  }
+  .result-chip a { color: #005fb8; text-decoration: none; }
+  .result-chip a:hover { text-decoration: underline; }
+
+  footer {
+    text-align: center;
+    color: #aaaaaa;
+    font-size: 0.8rem;
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html">
+    <h1>Yan's CSIT 212 Final Project</h1>
+    <p>Games &amp; Prompt Gallery</p>
+  </a>
+</div>
+
+<div class="shell">
+
+  <aside>
+    <div class="nav-section">Games</div>
+    <a class="nav-link" href="tictactoe.html">
+      <span class="nav-icon">⭕</span> Tic-Tac-Toe
+    </a>
+    <div class="nav-section">Meta</div>
+    <a class="nav-link active" href="prompts.html">
+      <span class="nav-icon">💬</span> Prompt Gallery
+    </a>
+  </aside>
+
+  <main>
+    <div class="page-title">Prompt Gallery</div>
+    <div class="page-sub">Every prompt I gave Claude Code — and what it produced.</div>
+
+    <div class="section-label">Session Prompts</div>
+
+    <div class="prompt-list">
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">1</div>
+          <span class="prompt-tag">Greeting</span>
+        </div>
+        <div class="prompt-text">"good morning@"</div>
+        <div class="prompt-desc">A casual good-morning greeting to kick off the coding session. Claude responded warmly and asked how it could help, setting the tone for a productive collaboration.</div>
+        <div class="prompt-result">
+          <span class="result-chip">No file output</span>
+          <span class="result-chip">Conversation starter</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">2</div>
+          <span class="prompt-tag">Feature request</span>
+        </div>
+        <div class="prompt-text">"I need to do a website with at least two pages. one page is for a tick-tac-toe game and the other page is to collect all the prompts I put here and give a brief description under each prompt to see what this prompt got me"</div>
+        <div class="prompt-desc">A two-part request that resulted in two brand-new HTML pages. The first is a fully playable Tic-Tac-Toe game with two-player and computer (minimax AI) modes, score tracking, and win highlighting. The second is this very Prompt Gallery — a living log of every prompt entered in the session.</div>
+        <div class="prompt-result">
+          <span class="result-chip"><a href="tictactoe.html">tictactoe.html</a></span>
+          <span class="result-chip"><a href="prompts.html">prompts.html</a></span>
+          <span class="result-chip">Minimax AI</span>
+          <span class="result-chip">Score tracker</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">3</div>
+          <span class="prompt-tag">Theme change</span>
+        </div>
+        <div class="prompt-text">"can you make this vscode light background"</div>
+        <div class="prompt-desc">Asked Claude to apply a VSCode Light theme color palette to the website pages — white body background, #007acc blue accent, light grey panels, and dark text. Claude updated all HTML files' inline styles accordingly.</div>
+        <div class="prompt-result">
+          <span class="result-chip">VSCode Light colors</span>
+          <span class="result-chip">#007acc accent</span>
+          <span class="result-chip">3 files updated</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">4</div>
+          <span class="prompt-tag">VSCode setting</span>
+        </div>
+        <div class="prompt-text">"VSCode background" (clarifying the dark background was the VSCode editor itself)</div>
+        <div class="prompt-desc">Clarified that the dark background was VSCode's own editor theme. Claude edited the VSCode user settings.json to set the color theme to "Default Light Modern", switching the entire editor to a light background.</div>
+        <div class="prompt-result">
+          <span class="result-chip">settings.json updated</span>
+          <span class="result-chip">Default Light Modern</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">5</div>
+          <span class="prompt-tag">Separation</span>
+        </div>
+        <div class="prompt-text">"can you create a separate website for me so that it doesn't mingle with the algorithm one"</div>
+        <div class="prompt-desc">Requested a standalone website separate from the CSIT 212 algorithm animations project. Claude created a new folder at /Users/zqin/yan/my_website/ with its own index, Tic-Tac-Toe game, and Prompt Gallery.</div>
+        <div class="prompt-result">
+          <span class="result-chip">my_website/ created</span>
+          <span class="result-chip"><a href="index.html">index.html</a></span>
+          <span class="result-chip"><a href="tictactoe.html">tictactoe.html</a></span>
+          <span class="result-chip"><a href="prompts.html">prompts.html</a></span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">6</div>
+          <span class="prompt-tag">Layout change</span>
+        </div>
+        <div class="prompt-text">"can you change the title to 'Yan's CSIT 212 Final Project' and change the webpage style to left side menu instead of grid display on the page"</div>
+        <div class="prompt-desc">Asked Claude to rename the site and redesign the layout. The card grid was replaced with a left sidebar navigation (Games and Meta sections) and a content area on the right — matching a typical app/dashboard layout.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Title updated</span>
+          <span class="result-chip">Left sidebar added</span>
+          <span class="result-chip">index.html redesigned</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">7</div>
+          <span class="prompt-tag">Navigation</span>
+        </div>
+        <div class="prompt-text">"I want to keep the left side menu when I click game or meta"</div>
+        <div class="prompt-desc">The sidebar was only on the home page. Claude rewrote tictactoe.html and prompts.html to use the same topbar + sidebar + content shell, so the left navigation stays visible on every page with the active item highlighted.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Persistent sidebar</span>
+          <span class="result-chip">Active link highlight</span>
+          <span class="result-chip">All pages updated</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">8</div>
+          <span class="prompt-tag">Layout tweak</span>
+        </div>
+        <div class="prompt-text">"for the tic-tac-toe, put it under the game name, instead of do 2 separate columns"</div>
+        <div class="prompt-desc">The game content was centered in its own column next to the sidebar. Claude changed it to a single left-aligned column, matching the Prompt Gallery layout — title at top, all game elements flowing directly beneath it.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Single column layout</span>
+          <span class="result-chip">Left-aligned content</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">9</div>
+          <span class="prompt-tag">Alignment fix</span>
+        </div>
+        <div class="prompt-text">"put the game page alignment the same as the meta page, meaning aligns it on the left"</div>
+        <div class="prompt-desc">The game page still had center alignment. Claude matched the padding and removed align-items: center from the main content area so the game elements align to the left, consistent with the Prompt Gallery page.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Left padding matched</span>
+          <span class="result-chip">align-items removed</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">10</div>
+          <span class="prompt-tag">Alignment fix</span>
+        </div>
+        <div class="prompt-text">"why player x's turn is still on the right? move it to align with the rest of the game"</div>
+        <div class="prompt-desc">The status text had text-align: center, keeping it visually to the right. Removing that property brought it in line with the board and other game elements on the left.</div>
+        <div class="prompt-result">
+          <span class="result-chip">text-align removed</span>
+          <span class="result-chip">Status left-aligned</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">11</div>
+          <span class="prompt-tag">Feature request</span>
+        </div>
+        <div class="prompt-text">"when playing with computer, can you ask the player's name, and after the game, add it to the ranking list on the right of the game"</div>
+        <div class="prompt-desc">In vs. Computer mode a name input appears before the game starts. After each game the player's result is recorded in a Ranking panel displayed to the right of the board, showing each entry with a Win / Lose / Draw badge.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Name input added</span>
+          <span class="result-chip">Ranking panel</span>
+          <span class="result-chip">Win/Lose/Draw badge</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">12</div>
+          <span class="prompt-tag">Persistence</span>
+        </div>
+        <div class="prompt-text">"after refreshing, always keep the play history in the rank"</div>
+        <div class="prompt-desc">Ranking data is now saved to localStorage so it survives page refreshes and browser restarts. The ranking panel also restores automatically on load if saved history exists.</div>
+        <div class="prompt-result">
+          <span class="result-chip">localStorage added</span>
+          <span class="result-chip">Persists on refresh</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">13</div>
+          <span class="prompt-tag">Default setting</span>
+        </div>
+        <div class="prompt-text">"put 'vs computer' as the default setting"</div>
+        <div class="prompt-desc">The game previously opened in 2-player mode. Claude set vs. Computer as the default so the name input and ranking panel are ready as soon as the page loads.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Default mode changed</span>
+          <span class="result-chip">Name input shown on load</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">14</div>
+          <span class="prompt-tag">Ranking improvement</span>
+        </div>
+        <div class="prompt-text">"can you rank by the number of wins for each person and rearrange the rank list after each game"</div>
+        <div class="prompt-desc">The ranking was a flat per-game log. Claude changed it to aggregate by player name — each player has one row showing total Wins, Losses, and Draws. The list re-sorts by wins (ties broken by fewest losses) after every game.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Aggregated by player</span>
+          <span class="result-chip">Sorted by wins</span>
+          <span class="result-chip">W/L/D counts</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">15</div>
+          <span class="prompt-tag">Cleanup</span>
+        </div>
+        <div class="prompt-text">"remove two player option"</div>
+        <div class="prompt-desc">The 2-player mode button was removed entirely. The game now only supports vs. Computer, so all related code, CSS, and UI elements for 2-player mode were cleaned up.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Mode buttons removed</span>
+          <span class="result-chip">Code simplified</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">16</div>
+          <span class="prompt-tag">Meta</span>
+        </div>
+        <div class="prompt-text">"you haven't updated the prompt list. please do so each time we make the changes"</div>
+        <div class="prompt-desc">Noticed that the Prompt Gallery had fallen behind. Claude added all missing prompts (8–16) and committed to keeping the gallery up to date going forward after every change.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Prompts 8–16 added</span>
+          <span class="result-chip">Gallery up to date</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">17</div>
+          <span class="prompt-tag">Ranking feature</span>
+        </div>
+        <div class="prompt-text">"can you clear the rank information for each deployment? and keep 15 people in each page for the rank list"</div>
+        <div class="prompt-desc">Two improvements to the ranking system: (1) A deployment version constant was added — changing it in the code wipes saved rankings on the next page load, so each new deployment starts fresh. (2) The ranking list now shows 15 players per page with ← → pagination controls that jump to the correct page after each game.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Deployment versioning</span>
+          <span class="result-chip">15 per page</span>
+          <span class="result-chip">Pagination controls</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">18</div>
+          <span class="prompt-tag">Meta</span>
+        </div>
+        <div class="prompt-text">"don't forget to update the meta page each time you make change on the game"</div>
+        <div class="prompt-desc">A reminder to keep the Prompt Gallery in sync with every game change. Claude confirmed it will update this page as part of every future change to the game.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Gallery updated</span>
+          <span class="result-chip">Ongoing commitment</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">19</div>
+          <span class="prompt-tag">Deployment</span>
+        </div>
+        <div class="prompt-text">"can you publish it as a webpage/website?"</div>
+        <div class="prompt-desc">Asked Claude to publish the site publicly. Claude checked available CLI tools, found the GitHub CLI (gh) installed, and set up a GitHub Pages deployment — creating a new repo, pushing all files, and enabling Pages so the site is live at a public URL.</div>
+        <div class="prompt-result">
+          <span class="result-chip">GitHub Pages</span>
+          <span class="result-chip">Public URL</span>
+          <span class="result-chip">gh CLI used</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">20</div>
+          <span class="prompt-tag">Deployment</span>
+        </div>
+        <div class="prompt-text">"call it the first one. and don't forget to include all prompts including this one."</div>
+        <div class="prompt-desc">Confirmed the repo name as "csit212-final" and asked to include all prompts up to and including this one before publishing. Claude updated the gallery first, then created the GitHub repo, pushed the files, and enabled GitHub Pages.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Repo: csit212-final</span>
+          <span class="result-chip">Prompts 19–20 added</span>
+          <span class="result-chip">Site published</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<footer>Yan's CSIT 212 Final Project</footer>
+
+</body>
+</html>
