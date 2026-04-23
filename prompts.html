@@ -18,14 +18,29 @@
 
   /* ── Top bar ── */
   .topbar {
-    background: #007acc;
-    padding: 20px 32px;
-    display: flex;
-    align-items: center;
+    background: #007acc; padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
   }
   .topbar h1 { font-size: 1.4rem; color: #ffffff; font-weight: 800; white-space: nowrap; }
   .topbar p  { color: #cce7ff; font-size: 0.88rem; }
   .topbar a  { text-decoration: none; color: inherit; }
+
+  .menu-btn {
+    display: none; background: none; border: none; cursor: pointer;
+    padding: 6px; flex-direction: column; gap: 5px; flex-shrink: 0;
+  }
+  .menu-btn span {
+    display: block; width: 24px; height: 2px;
+    background: #ffffff; border-radius: 2px;
+  }
+
+  .sidebar-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4); z-index: 98;
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .sidebar-overlay.open { opacity: 1; }
 
   /* ── Shell ── */
   .shell { display: flex; flex: 1; }
@@ -195,6 +210,33 @@
     padding: 20px;
     border-top: 1px solid #e0e0e0;
   }
+
+  /* ── Mobile ── */
+  @media (max-width: 640px) {
+    .topbar { padding: 14px 18px; }
+    .topbar h1 { font-size: 1.05rem; }
+    .topbar p  { display: none; }
+    .menu-btn  { display: flex; }
+
+    .sidebar-overlay { display: block; pointer-events: none; }
+    .sidebar-overlay.open { pointer-events: all; }
+
+    aside {
+      position: fixed;
+      top: 0; left: -240px; height: 100%;
+      z-index: 99; width: 230px;
+      transition: left 0.25s ease;
+      box-shadow: 2px 0 16px rgba(0,0,0,0.15);
+      padding-top: 56px;
+    }
+    aside.open { left: 0; }
+
+    main { padding: 20px 16px 40px; max-width: 100%; }
+    .page-title { font-size: 1.2rem; }
+    .prompt-card { padding: 16px 18px; }
+    .prompt-text { font-size: 0.88rem; }
+    .prompt-desc { font-size: 0.84rem; }
+  }
 </style>
 </head>
 <body>
@@ -204,11 +246,16 @@
     <h1>Yan's CSIT 212 Final Project</h1>
     <p>Games &amp; Prompt Gallery</p>
   </a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
 </div>
+
+<div class="sidebar-overlay" id="overlay"></div>
 
 <div class="shell">
 
-  <aside>
+  <aside id="sidebar">
     <div class="nav-section">Games</div>
     <a class="nav-link" href="tictactoe.html">
       <span class="nav-icon">⭕</span> Tic-Tac-Toe
@@ -499,6 +546,21 @@
         </div>
       </div>
 
+      <div class="prompt-card">
+        <div class="prompt-meta">
+          <div class="prompt-num">21</div>
+          <span class="prompt-tag">Responsive design</span>
+        </div>
+        <div class="prompt-text">"can you do a mobile version of this page?"</div>
+        <div class="prompt-desc">All three pages were made fully responsive for mobile screens. A hamburger button appears in the topbar on small screens and slides the sidebar in as an overlay with a dark backdrop. The Tic-Tac-Toe board scales to 28vw cells, the game and ranking panels stack vertically, and padding/font sizes are reduced throughout.</div>
+        <div class="prompt-result">
+          <span class="result-chip">Hamburger menu</span>
+          <span class="result-chip">Slide-in sidebar</span>
+          <span class="result-chip">Responsive board</span>
+          <span class="result-chip">All 3 pages updated</span>
+        </div>
+      </div>
+
     </div>
   </main>
 
@@ -506,5 +568,13 @@
 
 <footer>Yan's CSIT 212 Final Project</footer>
 
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  function closeMenu() { sidebar.classList.remove('open'); overlay.classList.remove('open'); }
+  menuBtn.addEventListener('click', () => sidebar.classList.contains('open') ? closeMenu() : (sidebar.classList.add('open'), overlay.classList.add('open')));
+  overlay.addEventListener('click', closeMenu);
+</script>
 </body>
 </html>

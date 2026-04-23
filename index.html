@@ -22,24 +22,47 @@
     padding: 20px 32px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
   }
-  .topbar h1 {
-    font-size: 1.4rem;
-    color: #ffffff;
-    font-weight: 800;
-    white-space: nowrap;
+  .topbar h1 { font-size: 1.4rem; color: #ffffff; font-weight: 800; }
+  .topbar p  { color: #cce7ff; font-size: 0.88rem; }
+
+  .menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
   }
-  .topbar p {
-    color: #cce7ff;
-    font-size: 0.88rem;
+  .menu-btn span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: #ffffff;
+    border-radius: 2px;
+    transition: all 0.25s;
   }
 
-  /* ── Shell: sidebar + content ── */
-  .shell {
-    display: flex;
-    flex: 1;
+  /* ── Overlay backdrop ── */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 98;
+    opacity: 0;
+    transition: opacity 0.25s;
   }
+  .sidebar-overlay.open { opacity: 1; }
+
+  /* ── Shell ── */
+  .shell { display: flex; flex: 1; }
 
   /* ── Sidebar ── */
   aside {
@@ -52,166 +75,109 @@
     flex-direction: column;
     gap: 4px;
   }
-
   .nav-section {
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #999999;
-    padding: 16px 20px 6px;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: #999999; padding: 16px 20px 6px;
   }
   .nav-section:first-child { padding-top: 0; }
-
   .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 20px;
-    text-decoration: none;
-    color: #444444;
-    font-size: 0.93rem;
-    font-weight: 500;
-    border-left: 3px solid transparent;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px; text-decoration: none; color: #444444;
+    font-size: 0.93rem; font-weight: 500; border-left: 3px solid transparent;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
-  .nav-link:hover {
-    background: #e8e8e8;
-    color: #007acc;
-    border-left-color: #007acc;
-  }
-  .nav-link.active {
-    background: #ddeeff;
-    color: #005fb8;
-    font-weight: 700;
-    border-left-color: #007acc;
-  }
+  .nav-link:hover { background: #e8e8e8; color: #007acc; border-left-color: #007acc; }
+  .nav-link.active { background: #ddeeff; color: #005fb8; font-weight: 700; border-left-color: #007acc; }
   .nav-icon { font-size: 1.1rem; line-height: 1; }
 
   /* ── Main content ── */
-  main {
-    flex: 1;
-    padding: 40px 48px 60px;
-    max-width: 780px;
-  }
+  main { flex: 1; padding: 40px 48px 60px; max-width: 780px; }
 
-  .page-title {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #1e1e1e;
-    margin-bottom: 6px;
-  }
-  .page-sub {
-    font-size: 0.92rem;
-    color: #777777;
-    margin-bottom: 36px;
-  }
+  .page-title { font-size: 1.6rem; font-weight: 800; color: #1e1e1e; margin-bottom: 6px; }
+  .page-sub   { font-size: 0.92rem; color: #777777; margin-bottom: 36px; }
 
   .section-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #007acc;
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #007acc;
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: #007acc; margin-bottom: 14px;
+    padding-bottom: 8px; border-bottom: 2px solid #007acc;
   }
-
-  .item-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 36px;
-  }
+  .item-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 36px; }
 
   .item {
-    display: flex;
-    align-items: flex-start;
-    gap: 18px;
-    background: #f3f3f3;
-    border: 1px solid #e0e0e0;
-    border-radius: 12px;
-    padding: 20px 22px;
-    text-decoration: none;
-    color: inherit;
+    display: flex; align-items: flex-start; gap: 18px;
+    background: #f3f3f3; border: 1px solid #e0e0e0; border-radius: 12px;
+    padding: 20px 22px; text-decoration: none; color: inherit;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .item:hover {
-    border-color: #007acc;
-    box-shadow: 0 4px 16px rgba(0,122,204,0.12);
-  }
+  .item:hover { border-color: #007acc; box-shadow: 0 4px 16px rgba(0,122,204,0.12); }
 
-  .item-icon {
-    font-size: 2rem;
-    line-height: 1;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
+  .item-icon { font-size: 2rem; line-height: 1; flex-shrink: 0; margin-top: 2px; }
   .item-body { display: flex; flex-direction: column; gap: 5px; }
-
-  .item-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #1e1e1e;
-  }
-
-  .item-desc {
-    font-size: 0.87rem;
-    color: #555555;
-    line-height: 1.6;
-  }
-
-  .item-chips {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;
-  }
+  .item-title { font-size: 1.05rem; font-weight: 700; color: #1e1e1e; }
+  .item-desc  { font-size: 0.87rem; color: #555555; line-height: 1.6; }
+  .item-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .chip {
-    font-size: 0.72rem;
-    background: #e8e8e8;
-    border: 1px solid #cccccc;
-    color: #444444;
-    border-radius: 5px;
-    padding: 3px 8px;
-    font-weight: 600;
+    font-size: 0.72rem; background: #e8e8e8; border: 1px solid #cccccc;
+    color: #444444; border-radius: 5px; padding: 3px 8px; font-weight: 600;
   }
 
   footer {
-    text-align: center;
-    color: #aaaaaa;
-    font-size: 0.8rem;
-    padding: 20px;
-    border-top: 1px solid #e0e0e0;
+    text-align: center; color: #aaaaaa; font-size: 0.8rem;
+    padding: 20px; border-top: 1px solid #e0e0e0;
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 640px) {
+    .topbar { padding: 14px 18px; }
+    .topbar h1 { font-size: 1.05rem; }
+    .topbar p  { display: none; }
+    .menu-btn  { display: flex; }
+
+    .sidebar-overlay { display: block; pointer-events: none; }
+    .sidebar-overlay.open { pointer-events: all; }
+
+    aside {
+      position: fixed;
+      top: 0; left: -240px;
+      height: 100%;
+      z-index: 99;
+      width: 230px;
+      transition: left 0.25s ease;
+      box-shadow: 2px 0 16px rgba(0,0,0,0.15);
+      padding-top: 56px;
+    }
+    aside.open { left: 0; }
+
+    main { padding: 24px 18px 40px; max-width: 100%; }
+    .page-title { font-size: 1.3rem; }
+    .page-sub   { margin-bottom: 24px; }
+    .item { padding: 16px; gap: 14px; }
+    .item-icon { font-size: 1.6rem; }
   }
 </style>
 </head>
 <body>
 
-<!-- Top bar -->
 <div class="topbar">
   <div>
     <h1>Yan's CSIT 212 Final Project</h1>
     <p>Games &amp; Prompt Gallery</p>
   </div>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
 </div>
 
-<!-- Shell -->
+<div class="sidebar-overlay" id="overlay"></div>
+
 <div class="shell">
-
-  <!-- Sidebar -->
-  <aside>
+  <aside id="sidebar">
     <div class="nav-section">Games</div>
-    <a class="nav-link" href="tictactoe.html">
-      <span class="nav-icon">⭕</span> Tic-Tac-Toe
-    </a>
-
+    <a class="nav-link" href="tictactoe.html"><span class="nav-icon">⭕</span> Tic-Tac-Toe</a>
     <div class="nav-section">Meta</div>
-    <a class="nav-link" href="prompts.html">
-      <span class="nav-icon">💬</span> Prompt Gallery
-    </a>
+    <a class="nav-link" href="prompts.html"><span class="nav-icon">💬</span> Prompt Gallery</a>
   </aside>
 
-  <!-- Content -->
   <main>
     <div class="page-title">Welcome</div>
     <div class="page-sub">Select a page from the menu on the left to get started.</div>
@@ -222,11 +188,11 @@
         <div class="item-icon">⭕</div>
         <div class="item-body">
           <div class="item-title">Tic-Tac-Toe</div>
-          <div class="item-desc">Play against a friend or challenge the computer powered by a minimax AI. Score is tracked across rounds.</div>
+          <div class="item-desc">Challenge the computer powered by a minimax AI. Score is tracked across rounds.</div>
           <div class="item-chips">
-            <span class="chip">2-player</span>
             <span class="chip">Minimax AI</span>
             <span class="chip">Score board</span>
+            <span class="chip">Ranking</span>
           </div>
         </div>
       </a>
@@ -247,10 +213,26 @@
       </a>
     </div>
   </main>
-
 </div>
 
 <footer>Yan's CSIT 212 Final Project</footer>
 
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+
+  function openMenu() {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+  }
+  function closeMenu() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+  }
+
+  menuBtn.addEventListener('click', () => sidebar.classList.contains('open') ? closeMenu() : openMenu());
+  overlay.addEventListener('click', closeMenu);
+</script>
 </body>
 </html>
